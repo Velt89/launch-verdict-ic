@@ -115,3 +115,25 @@ MIT
   - Mismatch (wrong contract, real channels): `UNVERIFIABLE/35` — tx `0xf5e8ccca659112d2012c84f6c94ac277f9e760918fbf8a00d8f80798060d1d27`
   - Dead channels: `UNVERIFIABLE/0` — tx `0xe49f1606445b4c6df704ce3eeb1c4864d24e439382b24679b5cbb071b6faf252`
 - Known limitation: JS-rendered docs pages may not expose the contract string to the fetch; a text-mode/docs-API fetch path is the next improvement.
+
+## Web app
+
+`docs/index.html` — single-page static app (no backend), GenLayer is the
+central workflow:
+
+- **Verify a launch**: submit a claimed identity bundle from a browser
+  wallet (MetaMask-style injected provider; auto switch/add GenLayer
+  Studio chain 61999) → `submit_launch` via genlayer-js, waits for
+  validator consensus, shows the verdict.
+- **Look up / browse verdicts**: read-only `get_verdict` / `list_recent`
+  / `get_count`, no wallet needed; verdict badge (VERIFIED / MISMATCH /
+  UNVERIFIABLE), confidence bar, per-check flags, evidence hash,
+  submitter and timestamp. The four demo verdicts load live as examples.
+
+Run locally: `python3 -m http.server --directory docs` then open
+http://localhost:8000. Deploy: GitHub Pages from `docs/` on `main`
+(Settings → Pages → Deploy from branch → `main` / `/docs`) gives
+https://velt89.github.io/launch-verdict-ic/.
+
+Screenshots: TODO — app home with AMPL VERIFIED card; submit form;
+consensus result. (Placeholders for Portal Projects submission.)
