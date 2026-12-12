@@ -1,0 +1,23 @@
+import { readFileSync } from "node:fs";
+const GLJS = process.env.GENLAYER_JS_PATH || `${process.env.HOME}/workspace/genlayer-ethpq/pq-ratchets-tools/node_modules/genlayer-js`;
+const { createClient, createAccount } = await import(GLJS + "/dist/index.js").catch(() => import(GLJS));
+const { studionet } = await import(GLJS + "/dist/chains/index.js").catch(() => import(GLJS + "/chains"));
+const AGENT_WALLET = "0x8cFBb37Fe19F7353bf22332d1BC23B21E90B9967";
+const RPC = "https://studio.genlayer.com/api";
+const ADDRESS = "0x8937C8805BfF94549D125c3243BC528d27ceBE2E";
+const args = JSON.parse(process.argv[2]);
+const keyFile = process.env.CONTRIBUTOR_KEY_FILE;
+if (!keyFile) throw new Error("CONTRIBUTOR_KEY_FILE not set");
+const account = createAccount(readFileSync(keyFile, "utf8").trim());
+if (account.address.toLowerCase() !== AGENT_WALLET.toLowerCase()) throw new Error("key mismatch");
+await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "sim_fundAccount", params: [AGENT_WALLET, "1000000000000000000"] }) });
+const client = createClient({ chain: studionet, account });
+console.log("pre count:", await client.readContract({ address: ADDRESS, functionName: "get_count", args: [] }));
+const fees = await client.estimateTransactionFees({});
+const hash = await client.writeContract({ address: ADDRESS, functionName: "submit_launch", args, value: 0n, fees });
+console.log("tx:", hash);
+const r = await client.waitForTransactionReceipt({ hash });
+console.log("status:", r.status, r.resultName || r.result_name || "");
+console.log("verdict:", await client.readContract({ address: ADDRESS, functionName: "get_verdict", args: [args[0], args[1]] }));
+console.log("count:", await client.readContract({ address: ADDRESS, functionName: "get_count", args: [] }));

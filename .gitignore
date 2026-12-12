@@ -1,0 +1,6 @@
+*.key
+.env
+__pycache__/
+deploy-run*.log
+progress.log
+node_modules/
